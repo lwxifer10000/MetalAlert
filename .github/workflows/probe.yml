@@ -1,0 +1,22 @@
+name: Catalog diagnostics
+on: [push, workflow_dispatch]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          python - <<'PY'
+          import urllib.request,re,json
+          for host in ['https://tavex.ro','https://avangardgold.ro']:
+            for path in ['/robots.txt','/sitemap.xml','/sitemap_index.xml','/wp-json/wc/store/v1/products?per_page=3','/aur/','/']:
+              try:
+                r=urllib.request.urlopen(urllib.request.Request(host+path,headers={'User-Agent':'MetalAlert catalog diagnostics'}),timeout=20)
+                s=r.read().decode(errors='replace')
+                print(host+path,r.status,len(s))
+                if 'sitemap' in path or 'robots' in path: print(s[:4000])
+                elif 'wp-json' in path: print(s[:5000])
+                else:
+                  print(re.findall(r'<script[^>]*type=["\']application/ld\+json["\'][^>]*>(.*?)</script>',s,re.S)[:2])
+                  print(re.findall(r'href=["\']([^"\']*(?:lingou|moned)[^"\']*)',s,re.I)[:30])
+              except Exception as e: print(host+path,str(e))
+          PY
