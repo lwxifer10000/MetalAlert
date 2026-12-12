@@ -16,13 +16,13 @@ jobs:
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.13'
+          gradle-version: '8.9'
       - name: Install Android SDK packages
         run: |
           SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
-          "$SDKMANAGER" "platforms;android-37" "build-tools;35.0.0"
+          "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0"
       - run: gradle :app:assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: MetalAlert-Android17
+          name: MetalAlert-1.1
           path: app/build/outputs/apk/debug/app-debug.apk
